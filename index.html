@@ -1,0 +1,41 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rolês 𖦹 Salvador</title>
+<style>
+:root{--bg:#f3eefb;--tx:#2b1038;--v:#b0123b;--card:#fff;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#1d0f26;--tx:#f3eefb;--v:#ff6f8f;--card:#2d1a39}}
+body{margin:0;padding:20px;background:var(--bg);color:var(--tx);font:16px/1.4 Georgia,serif;max-width:640px;margin-inline:auto}
+h1{font-size:2.6rem;margin:0 0 12px;color:var(--v)}h2{border-bottom:2px solid var(--v);text-transform:capitalize}
+article{background:var(--card);padding:12px;margin:8px 0;border-left:6px solid var(--v)}
+a{color:var(--v)}button,select,input{font:inherit;padding:6px;margin:2px}small{display:block}
+</style>
+<h1>𖦹 Rolês</h1>
+<select id="f"><option value="">Tudo</option><option>vou</option><option>talvez</option><option>quero muito</option></select>
+<main id="m">Carregando…</main>
+<script>
+const el=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;return e};
+let ev=[];
+const ler=k=>{try{return localStorage.getItem(k)||''}catch{return''}};
+function desenha(){
+ m.textContent='';let mes='';
+ const hoje=new Date().toLocaleDateString('sv');
+ const l=ev.filter(e=>e.data>=hoje&&(!f.value||ler(e.id)===f.value)).sort((a,b)=>a.data.localeCompare(b.data));
+ if(!l.length)m.textContent='Nada por aqui ainda.';
+ for(const e of l){
+  const d=new Date(e.data+'T12:00');
+  const n=d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  if(n!==mes)m.append(el('h2',mes=n));
+  const a=el('article');
+  a.append(el('strong',d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'})+'  '+e.nome));
+  a.append(el('small',[e.local,e.hora,e.preco].filter(Boolean).join(' | ')||'Detalhes a confirmar'));
+  if(l.filter(x=>x.data===e.data).length>1)a.append(el('small','⚠️ Tem mais de um rolê nesse dia'));
+  if(e.revisar)a.append(el('small','Revisar: lido automaticamente'));
+  if(e.link?.startsWith('https://')){const k=el('a','ver post');k.href=e.link;a.append(k,el('br'))}
+  for(const s of ['vou','talvez','quero muito']){
+   const b=el('button',(ler(e.id)===s?'✓ ':'')+s);
+   b.onclick=()=>{try{localStorage.setItem(e.id,ler(e.id)===s?'':s)}catch{}desenha()};a.append(b)}
+  m.append(a)}
+}
+f.onchange=desenha;
+Promise.all(['manuais.json','automaticos.json'].map(u=>fetch(u,{cache:'no-store'}).then(r=>r.json())))
+.then(r=>{ev=r.flat();desenha()}).catch(()=>m.textContent='Não consegui ler os eventos. Confira os arquivos .json.');
+</script></html>
